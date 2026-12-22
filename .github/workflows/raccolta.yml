@@ -1,0 +1,27 @@
+name: Raccolta tempo reale
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: raccolta
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  raccolta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Una chiamata ogni 30 secondi per 15 minuti
+        env:
+          KEY: ${{ secrets.COLLECTOR_KEY }}
+          URL: https://delightful-mushroom-08b2f5610.5.azurestaticapps.net/api/live/raccolta
+        run: |
+          if [ -z "$KEY" ]; then echo "Chiave mancante"; exit 1; fi
+          end=$((SECONDS+870)); ok=0; ko=0
+          while [ $SECONDS -lt $end ]; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "x-collector-key: $KEY" --max-time 25 "$URL" || echo 000)
+            if [ "$code" = "200" ]; then ok=$((ok+1)); else ko=$((ko+1)); echo "$(date -u +%H:%M:%S) risposta $code"; fi
+            sleep 30
+          done
+          echo "Raccolte riuscite: $ok, non riuscite: $ko"
