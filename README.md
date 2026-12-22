@@ -5,5 +5,5 @@ di leggere il tempo reale pubblico dei bus. Così storico dei passaggi, anomalie
 si aggiornano anche quando nessuno ha l'app aperta.
 
 - Nessun dato è salvato qui.
-- La chiave di accesso è nei segreti del repository e non è visibile.
+- Nessuna chiave: GitHub firma per ogni esecuzione un gettone valido pochi minuti, che l’app verifica.
 - Il codice dell'app è in un repository privato.
