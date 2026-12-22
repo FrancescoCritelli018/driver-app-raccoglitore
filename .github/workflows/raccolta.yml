@@ -24,8 +24,8 @@ jobs:
           python3 -c "import sys,base64,json;p=sys.argv[1].split('.')[1];p+='='*(-len(p)%4);c=json.loads(base64.urlsafe_b64decode(p));print({k:c.get(k) for k in ['iss','aud','repository','workflow_ref','ref','event_name']})" "$T" || echo "gettone non ottenuto"
           while [ $SECONDS -lt $end ]; do
             if [ $((SECONDS-born)) -gt 240 ]; then T=$(token); born=$SECONDS; fi
-            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Authorization: Bearer $T" --max-time 25 "$URL" || echo 000)
-            if [ "$code" = "200" ]; then ok=$((ok+1)); else ko=$((ko+1)); echo "$(date -u +%H:%M:%S) risposta $code"; [ $ko -le 1 ] && curl -s -X POST -H "Authorization: Bearer $T" --max-time 25 "$URL"; echo; fi
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "x-github-oidc: $T" --max-time 25 "$URL" || echo 000)
+            if [ "$code" = "200" ]; then ok=$((ok+1)); else ko=$((ko+1)); echo "$(date -u +%H:%M:%S) risposta $code"; [ $ko -le 1 ] && curl -s -X POST -H "x-github-oidc: $T" --max-time 25 "$URL"; echo; fi
             sleep 30
           done
           echo "Raccolte riuscite: $ok, non riuscite: $ko"
