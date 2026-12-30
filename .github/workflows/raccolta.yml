@@ -9,17 +9,18 @@ concurrency:
 # solo il permesso di chiedere a GitHub un gettone firmato (nessuna chiave salvata qui)
 permissions:
   id-token: write
+  actions: write
 jobs:
   raccolta:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 358
     steps:
-      - name: Una chiamata ogni 30 secondi per 15 minuti
+      - name: Una chiamata ogni 30 secondi per quasi 6 ore (GPS e AVM letti sempre, anche con l'app chiusa)
         env:
           URL: https://delightful-mushroom-08b2f5610.5.azurestaticapps.net/api/live/raccolta
         run: |
           token() { curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=driver-app-raccolta" | jq -r .value; }
-          end=$((SECONDS+870)); ok=0; ko=0; T=$(token); born=$SECONDS
+          end=$((SECONDS+20880)); ok=0; ko=0; T=$(token); born=$SECONDS
           # dati pubblici del gettone (senza la firma): per controllo
           python3 -c "import sys,base64,json;p=sys.argv[1].split('.')[1];p+='='*(-len(p)%4);c=json.loads(base64.urlsafe_b64decode(p));print({k:c.get(k) for k in ['iss','aud','repository','workflow_ref','ref','event_name']})" "$T" || echo "gettone non ottenuto"
           while [ $SECONDS -lt $end ]; do
@@ -29,3 +30,8 @@ jobs:
             sleep 30
           done
           echo "Raccolte riuscite: $ok, non riuscite: $ko"
+      - name: Ripartenza subito dopo (raccolta continua, giorno e notte)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/raccolta.yml/dispatches" -f ref=main
